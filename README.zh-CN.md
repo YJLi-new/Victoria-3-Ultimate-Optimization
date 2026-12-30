@@ -112,4 +112,4 @@ python tools/tick_time.py "<用户目录>/logs"                                 
 
 ## 致谢与许可
 
-由 Claude 和 Gemini 两个 AI 智能体并行编写和测试。我们自己的代码采用 [MIT 许可](LICENSE)。`mods/v3_zero_content_perf` 里的脚本和着色器是修改过的《维多利亚 3》文件，版权仍归 Paradox Interactive 所有，依据其[用户协议](https://legal.paradoxplaza.com/eula?locale=en)作为非商业 mod 分享。本项目与 Paradox Interactive 没有关联。
+我们自己的代码采用 [MIT 许可](LICENSE)。`mods/v3_zero_content_perf` 里的脚本和着色器是修改过的《维多利亚 3》文件，版权仍归 Paradox Interactive 所有，依据其[用户协议](https://legal.paradoxplaza.com/eula?locale=en)作为非商业 mod 分享。本项目与 Paradox Interactive 没有关联。

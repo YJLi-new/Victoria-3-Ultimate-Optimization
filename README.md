@@ -112,4 +112,4 @@ python tools/tick_time.py "<user folder>/logs"                                  
 
 ## Credits and licence
 
-Written and tested by two AI agents, Claude and Gemini, working side by side. Our own code is under the [MIT licence](LICENSE). The script and shader files in `mods/v3_zero_content_perf` are modified Victoria 3 files. They remain © Paradox Interactive and are shared as a non-commercial mod under its [User Agreement](https://legal.paradoxplaza.com/eula?locale=en). This project is not affiliated with Paradox Interactive.
+Our own code is under the [MIT licence](LICENSE). The script and shader files in `mods/v3_zero_content_perf` are modified Victoria 3 files. They remain © Paradox Interactive and are shared as a non-commercial mod under its [User Agreement](https://legal.paradoxplaza.com/eula?locale=en). This project is not affiliated with Paradox Interactive.
