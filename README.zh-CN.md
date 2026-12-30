@@ -17,7 +17,7 @@
 
 1. **[下载 ZIP](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/archive/refs/heads/main.zip)** 并解压。
 2. 关闭游戏，双击 **`install.bat`**。如果 Windows 提示文件来自网络，点“更多信息”，再点“仍要运行”（或直接点“运行”）。
-3. 打开 Steam，用桌面上新出现的快捷方式 **Victoria 3 (Faster Ticks)** 进入游戏。
+3. 打开 Steam，用桌面上新出现的快捷方式 **Victoria 3 Ultimate Optimization** 进入游戏。
 
 这样就好了。快捷方式会带着 mod 直接启动游戏，不用在 Paradox 启动器里设置。第一次启动会比平时久，因为游戏要重新准备约 60 个改过的着色器，只需要一次。安装程序不会改动游戏文件、存档和播放集。想全部卸载，双击 `uninstall.bat`。
 

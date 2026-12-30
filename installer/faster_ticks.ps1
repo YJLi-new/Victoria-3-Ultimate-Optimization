@@ -1,4 +1,4 @@
-﻿# Installs, starts and removes the Faster Ticks mods for Victoria 3. Needs no administrator rights.
+﻿# Victoria 3 Ultimate Optimization: installs, starts and removes the two mods. Needs no administrator rights.
 #   Install    copies the two mods to a folder the game can read and puts a shortcut on the desktop
 #   Start      switches the mods on and starts the game directly, without the Paradox launcher
 #   Uninstall  removes everything that Install added
@@ -13,11 +13,14 @@ param(
 $ErrorActionPreference = 'Stop'
 $TestedVersion = '1.15.3'
 $Mods = [ordered]@{ 'v3_tick_pacing' = 'v3infra.claude.tick_pacing'; 'v3_zero_content_perf' = 'com.v3infra.antigravity.zero_content_perf' }
+$Title = 'Victoria 3 Ultimate Optimization'      # the name people see
+# The project was called Faster Ticks at first. The folders keep that name, so that updating and uninstalling still find them.
 $OwnDir = Join-Path $UserDir 'faster_ticks'
 $OwnName = 'Victoria 3 Faster Ticks'                # mod folder next to the game or in ProgramData
 $Note = Join-Path $OwnDir 'mod_folder.txt'          # where Install put the mods
 $LoadFile = Join-Path $UserDir 'content_load.json'
-$Link = Join-Path $Desktop 'Victoria 3 (Faster Ticks).lnk'
+$Link = Join-Path $Desktop "$Title.lnk"
+$OldLink = Join-Path $Desktop 'Victoria 3 (Faster Ticks).lnk'      # made by earlier releases
 $Chinese = [Globalization.CultureInfo]::CurrentUICulture.Name -like 'zh*'
 
 function Select-Text($en, $zh) { if ($Chinese) { $zh } else { $en } }
@@ -27,7 +30,7 @@ function Join-Any($a, $b) { [IO.Path]::Combine($a, $b) }
 
 function Show-Message($text) {
     Add-Type -AssemblyName System.Windows.Forms
-    [void][Windows.Forms.MessageBox]::Show($text, 'Faster Ticks')
+    [void][Windows.Forms.MessageBox]::Show($text, $Title)
 }
 
 # The 'common' folder of every Steam library.
@@ -165,14 +168,15 @@ function Install-Mods {
     # The shortcut looks up the Documents folder each time, so it still works after that folder has moved.
     $s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "' +
         "`$p = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Paradox Interactive\Victoria 3\faster_ticks\faster_ticks.ps1'; " +
-        "if (Test-Path -LiteralPath `$p) { & `$p -Action Start } else { (New-Object -ComObject WScript.Shell).Popup('Faster Ticks was not found. Please run install.bat again.') }" + '"'
+        "if (Test-Path -LiteralPath `$p) { & `$p -Action Start } else { (New-Object -ComObject WScript.Shell).Popup('$Title was not found. Please run install.bat again.') }" + '"'
     $s.WorkingDirectory = $env:SystemRoot
     $s.IconLocation = (Join-Path $game 'binaries\victoria3.exe') + ',0'
     $s.Save()
     [IO.File]::Copy($made, $Link, $true); [IO.File]::Delete($made)
+    if (Test-Path -LiteralPath $OldLink) { Remove-Item -LiteralPath $OldLink -Force -ErrorAction SilentlyContinue }   # the new one replaces it
 
     Select-Text 'Installed.' '安装完成。'
-    Select-Text 'Start Steam, then play with the desktop shortcut "Victoria 3 (Faster Ticks)".' '先打开 Steam，再用桌面上的“Victoria 3 (Faster Ticks)”快捷方式进入游戏。'
+    Select-Text "Start Steam, then play with the desktop shortcut '$Title'." "先打开 Steam，再用桌面上的快捷方式 $Title 进入游戏。"
     $version = Get-GameVersion $game
     if ($version -notlike '1.15.*') { Select-Text "Note: your game is version '$version'. Both mods stay off, because they only fit 1.15." "注意：你的游戏版本是“$version”。两个 mod 只适合 1.15，所以都不会启用。" }
     elseif ($version -ne $TestedVersion) { Select-Text "Note: your game is version '$version'. Script Performance stays off, because it only fits $TestedVersion." "注意：你的游戏版本是“$version”。Script Performance 只适合 $TestedVersion，所以不会启用。" }
@@ -208,7 +212,7 @@ function Uninstall-Mods {
         try { $data = Read-LoadFile; Save-LoadFile $data (Get-OtherMods $data) } catch { Write-Warning $_.Exception.Message }
     }
     Remove-OurMods
-    foreach ($f in $Note, (Join-Path $OwnDir 'faster_ticks.ps1'), $Link) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+    foreach ($f in $Note, (Join-Path $OwnDir 'faster_ticks.ps1'), $Link, $OldLink) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
     if ((Test-Path -LiteralPath $OwnDir) -and -not (Get-ChildItem -LiteralPath $OwnDir -Force)) { Remove-Item -LiteralPath $OwnDir }
     Select-Text 'Removed.' '已卸载。'
 }

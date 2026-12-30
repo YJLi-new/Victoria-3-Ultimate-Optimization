@@ -17,7 +17,7 @@ No new content, no changed rules. For version 1.15.3 on Windows with Steam.
 
 1. **[Download the ZIP](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/archive/refs/heads/main.zip)** and extract it.
 2. Close the game and double-click **`install.bat`**. If Windows warns about a downloaded file, choose *More info*, then *Run anyway* (or just *Run*).
-3. Open Steam and play with the new desktop shortcut **Victoria 3 (Faster Ticks)**.
+3. Open Steam and play with the new desktop shortcut **Victoria 3 Ultimate Optimization**.
 
 That is all. The shortcut starts the game directly with the mods on, so there is nothing to set in the Paradox launcher. The first start takes longer than usual, because the game prepares about 60 changed shaders once. The installer does not touch the game's files, your saves or your playsets. To remove everything, double-click `uninstall.bat`.
 
