@@ -1,5 +1,5 @@
 ﻿# Installs, starts and removes the Faster Ticks mods for Victoria 3. Needs no administrator rights.
-#   Install    copies the two mods to the game's mod folder and puts a shortcut on the desktop
+#   Install    copies the two mods to a folder the game can read and puts a shortcut on the desktop
 #   Start      switches the mods on and starts the game directly, without the Paradox launcher
 #   Uninstall  removes everything that Install added
 # It never changes the game's own files, your saves or your playsets.
@@ -14,7 +14,8 @@ $ErrorActionPreference = 'Stop'
 $TestedVersion = '1.15.3'
 $Mods = [ordered]@{ 'v3_tick_pacing' = 'v3infra.claude.tick_pacing'; 'v3_zero_content_perf' = 'com.v3infra.antigravity.zero_content_perf' }
 $OwnDir = Join-Path $UserDir 'faster_ticks'
-$ModDir = Join-Path $UserDir 'mod'
+$OwnName = 'Victoria 3 Faster Ticks'                # mod folder next to the game or in ProgramData
+$Note = Join-Path $OwnDir 'mod_folder.txt'          # where Install put the mods
 $LoadFile = Join-Path $UserDir 'content_load.json'
 $Link = Join-Path $Desktop 'Victoria 3 (Faster Ticks).lnk'
 $Chinese = [Globalization.CultureInfo]::CurrentUICulture.Name -like 'zh*'
@@ -29,18 +30,24 @@ function Show-Message($text) {
     [void][Windows.Forms.MessageBox]::Show($text, 'Faster Ticks')
 }
 
-function Find-Game {
-    if ($GameDir) { return $GameDir }
+# The 'common' folder of every Steam library.
+function Get-Libraries {
+    if ($GameDir) { return (Split-Path $GameDir) }
     $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
     if (-not $steam) { $steam = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam' -ErrorAction SilentlyContinue).InstallPath }
-    if (-not $steam) { return $null }
+    if (-not $steam) { return }
     $libraries = @($steam)
     $list = Join-Any $steam 'steamapps\libraryfolders.vdf'
     if (Test-Path -LiteralPath $list) {
         $libraries += [regex]::Matches([IO.File]::ReadAllText($list), '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value.Replace('\\', '\') }
     }
-    foreach ($l in $libraries) {
-        $dir = Join-Any $l 'steamapps\common\Victoria 3'
+    $libraries | ForEach-Object { Join-Any $_ 'steamapps\common' }
+}
+
+function Find-Game {
+    if ($GameDir) { return $GameDir }
+    foreach ($l in (Get-Libraries)) {
+        $dir = Join-Any $l 'Victoria 3'
         if (Test-Path -LiteralPath (Join-Any $dir 'binaries\victoria3.exe')) { return $dir }
     }
 }
@@ -56,12 +63,53 @@ function Test-OurMod($path) {
     try { return @($Mods.Values) -contains ([IO.File]::ReadAllText($meta) | ConvertFrom-Json).id } catch { return $false }
 }
 
-function Remove-OurMods {
-    foreach ($name in $Mods.Keys) {
-        $path = Join-Path $ModDir $name
-        if (-not (Test-Path -LiteralPath $path)) { continue }
-        if (-not (Test-OurMod $path)) { throw (Select-Text "The folder $path belongs to something else. Nothing was changed there." "文件夹 $path 不是本 mod 的，没有改动它。") }
-        Remove-Item -LiteralPath $path -Recurse -Force
+# Victoria 3 finds a mod in any folder, but it cannot open most of the mod's files when the path has
+# characters outside plain English, such as a Chinese Documents folder. Every game file that the mod
+# replaces is then lost and the game breaks. In that case the mods go next to the game instead.
+function Test-PlainPath($path) { $path -cnotmatch '[^\x20-\x7e]' }      # case-sensitive, or a Turkish I would pass
+
+function Get-ModFolders($game) {
+    @(Join-Any $UserDir 'mod'; Join-Any (Split-Path $game) $OwnName; Join-Any $env:ProgramData $OwnName) | Where-Object { Test-PlainPath $_ }
+}
+
+function New-ModFolder($game) {
+    foreach ($folder in (Get-ModFolders $game)) {
+        try {
+            [void][IO.Directory]::CreateDirectory($folder)
+            $probe = Join-Any $folder 'faster_ticks_write_test.tmp'
+            [IO.File]::WriteAllText($probe, ''); [IO.File]::Delete($probe)
+            return $folder
+        } catch { }   # not writable: try the next one
+    }
+    throw (Select-Text 'No folder with a plain English path was found for the mods.' '没有找到可以存放 mod 的纯英文路径。')
+}
+
+function Get-NotedFolder { if (Test-Path -LiteralPath $Note) { [IO.File]::ReadAllText($Note).Trim() } }
+
+# The folder that holds both mods: the one noted by Install or, if Documents or the game has moved, another usual one.
+function Find-ModFolder($game) {
+    foreach ($folder in @(Get-NotedFolder; Get-ModFolders $game)) {
+        if ((Test-PlainPath $folder) -and -not ($Mods.Keys | Where-Object { -not (Test-OurMod (Join-Any $folder $_)) })) { return $folder }
+    }
+    throw (Select-Text 'The mods were not found. Please run install.bat again.' '没有找到 mod，请重新运行 install.bat。')
+}
+
+# Removes our mods wherever an installation can have put them. Folders without our ids are left alone.
+function Remove-OurMods($keep) {
+    $folders = @()
+    foreach ($f in @(Join-Any $UserDir 'mod'; Get-NotedFolder; Get-Libraries | ForEach-Object { Join-Any $_ $OwnName }; Join-Any $env:ProgramData $OwnName)) { if ($f -and $folders -notcontains $f) { $folders += $f } }
+    foreach ($folder in $folders) {
+        foreach ($name in $Mods.Keys) {
+            $path = Join-Any $folder $name
+            $old = "$path.faster_ticks_old"
+            if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force }
+            if (-not (Test-Path -LiteralPath $path)) { continue }
+            if (-not (Test-OurMod $path)) { Write-Warning (Select-Text "The folder $path belongs to something else. It was left alone." "文件夹 $path 不是本 mod 的，没有改动它。"); continue }
+            # Renamed first: Windows refuses that while a file inside is open, so nothing is left half deleted.
+            [IO.Directory]::Move($path, $old)
+            Remove-Item -LiteralPath $old -Recurse -Force
+        }
+        if ($folder -ne $keep -and (Split-Path $folder -Leaf) -eq $OwnName -and (Test-Path -LiteralPath $folder) -and -not (Get-ChildItem -LiteralPath $folder -Force)) { Remove-Item -LiteralPath $folder }
     }
 }
 
@@ -99,12 +147,20 @@ function Install-Mods {
     if (-not $game) { throw (Select-Text 'Victoria 3 was not found in your Steam libraries.' '在 Steam 库里没有找到《维多利亚 3》。') }
     $source = Join-Path (Split-Path $PSScriptRoot) 'mods'
     foreach ($name in $Mods.Keys) { if (-not (Test-OurMod (Join-Path $source $name))) { throw (Select-Text 'Files are missing. Extract the whole ZIP first.' '文件不完整，请先把整个 ZIP 解压。') } }
-    Remove-OurMods
-    New-Item -ItemType Directory -Force $ModDir, $OwnDir | Out-Null
-    foreach ($name in $Mods.Keys) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination $ModDir -Recurse -Force }
+    $folder = New-ModFolder $game
+    foreach ($name in $Mods.Keys) {
+        $path = Join-Any $folder $name
+        if ((Test-Path -LiteralPath $path) -and -not (Test-OurMod $path)) { throw (Select-Text "The folder $path belongs to something else. Nothing was changed." "文件夹 $path 不是本 mod 的，没有做任何改动。") }
+    }
+    Remove-OurMods $folder
+    [void][IO.Directory]::CreateDirectory($OwnDir)
+    [IO.File]::WriteAllText($Note, $folder)       # first, so that Uninstall finds the mods even if copying fails
+    foreach ($name in $Mods.Keys) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination $folder -Recurse -Force }
     Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $OwnDir 'faster_ticks.ps1') -Force
 
-    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($Link)
+    # Windows cannot save a shortcut directly to a path with letters from another language, so it is made in the mod folder.
+    $made = Join-Any $folder 'faster_ticks.lnk'
+    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($made)
     $s.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     # The shortcut looks up the Documents folder each time, so it still works after that folder has moved.
     $s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "' +
@@ -113,6 +169,7 @@ function Install-Mods {
     $s.WorkingDirectory = $env:SystemRoot
     $s.IconLocation = (Join-Path $game 'binaries\victoria3.exe') + ',0'
     $s.Save()
+    [IO.File]::Copy($made, $Link, $true); [IO.File]::Delete($made)
 
     Select-Text 'Installed.' '安装完成。'
     Select-Text 'Start Steam, then play with the desktop shortcut "Victoria 3 (Faster Ticks)".' '先打开 Steam，再用桌面上的“Victoria 3 (Faster Ticks)”快捷方式进入游戏。'
@@ -126,6 +183,7 @@ function Start-Game {
     $game = Find-Game
     if (-not $game) { throw (Select-Text 'Victoria 3 was not found in your Steam libraries.' '在 Steam 库里没有找到《维多利亚 3》。') }
     if (-not $NoLaunch -and -not (Get-Process steam -ErrorAction SilentlyContinue)) { throw (Select-Text 'Steam is not running. Start Steam first.' 'Steam 没有运行，请先打开 Steam。') }
+    $folder = Find-ModFolder $game
     $version = Get-GameVersion $game
     $data = Read-LoadFile
     $others = Get-OtherMods $data
@@ -138,7 +196,7 @@ function Start-Game {
     if ($version -eq $TestedVersion -and -not $rules) { $use += 'v3_zero_content_perf' }
 
     # Our mods come first, so that any other mod wins where files overlap.
-    Save-LoadFile $data (@($use | ForEach-Object { [pscustomobject]@{ path = (Join-Path $ModDir $_) } }) + $others)
+    Save-LoadFile $data (@($use | ForEach-Object { [pscustomobject]@{ path = (Join-Any $folder $_) } }) + $others)
     if (-not $use -and -not $NoLaunch) { Show-Message (Select-Text "Your game is version '$version'. These mods only fit 1.15, so the game starts without them. Please look for a newer release." "你的游戏版本是“$version”。这些 mod 只适合 1.15，所以这次不启用。请查看是否有新版本。") }
     if ($NoLaunch) { "would start $game with: $($use -join ', '); other mods: $($others.Count)"; return }
     Start-Process (Join-Path $game 'binaries\victoria3.exe') -ArgumentList '-gdpr-compliant', '--random_log_override=0' -WorkingDirectory (Join-Path $game 'binaries')
@@ -150,7 +208,7 @@ function Uninstall-Mods {
         try { $data = Read-LoadFile; Save-LoadFile $data (Get-OtherMods $data) } catch { Write-Warning $_.Exception.Message }
     }
     Remove-OurMods
-    foreach ($f in (Join-Path $OwnDir 'faster_ticks.ps1'), $Link) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+    foreach ($f in $Note, (Join-Path $OwnDir 'faster_ticks.ps1'), $Link) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
     if ((Test-Path -LiteralPath $OwnDir) -and -not (Get-ChildItem -LiteralPath $OwnDir -Force)) { Remove-Item -LiteralPath $OwnDir }
     Select-Text 'Removed.' '已卸载。'
 }

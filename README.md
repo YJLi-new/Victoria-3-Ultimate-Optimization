@@ -28,7 +28,7 @@ That is all. The shortcut starts the game directly with the mods on, so there is
   <img src="docs/chart-light.svg" width="800" alt="Time to simulate one in-game year: vanilla 122.4 seconds, with both mods 76.1 seconds">
 </picture>
 
-<sub>The year 1836 with every country run by the AI, in a 1280×720 window with the lowest graphics settings, on an i7-13620H with an RTX 5070 Laptop.<br>Other settings and later years may give other results.</sub>
+<sub>The year 1836 with every country run by the AI, in a 1280×720 window with the lowest graphics settings, on an i7-13620H with an RTX 5070 Laptop.<br>Other settings and later years may give other results. Measured with Script Performance 7.0; the download has 7.1.1, which has not been timed.</sub>
 
 </div>
 
@@ -48,12 +48,13 @@ Most of the speed-up comes from Tick Pacing. In one-month runs, Script Performan
 - **After a game update:** the shortcut leaves Script Performance off on any version other than 1.15.3, and both mods off outside 1.15.
 - **Ironman and multiplayer:** expect little gain. The game blocks the command that Tick Pacing uses there. We have not tested these modes.
 - **Prefer the Paradox launcher?** The mods do nothing there until you add both to your playset. The launcher does not make the checks above, so take Script Performance out yourself after a game update or when you use mods that change rules.
+- **Documents folder with non-English characters** (such as a Chinese user name): use the shortcut, not the launcher. The game cannot read mod files in such a folder, so the installer puts them into `Victoria 3 Faster Ticks` next to the game, or into `C:\ProgramData` if that is not possible. The very first upload did not do this and broke the game: **if the README in your ZIP does not have this paragraph, download it again and run `install.bat`.**
 
 ## Does it change the game?
 
 It is built not to. With the same random seed, vanilla and Script Performance 7.1 wrote matching saves after three in-game months: out of 5.1 million lines, only run details and one AI field differed, and that field also differs between two vanilla runs. That was a single comparison, without Tick Pacing. Tick Pacing only changes when the screen is redrawn, but its saves have not been compared.
 
-A separate line-by-line review then found one edit that could change AI behaviour in rare situations. It was removed, along with two smaller ones. The version here, 7.1.1, is 7.1 without those three edits; it has not been timed or run in the game itself yet, and longer campaigns have not been compared. If you see something odd, please open an issue.
+A separate line-by-line review then found one edit that could change AI behaviour in rare situations. It was removed, along with two smaller ones. The version here, 7.1.1, is 7.1 without those three edits; it has no completed run yet. The only attempt so far broke because of the folder problem described above, and the corrected installer has not been tried in the game. It has not been timed, and longer campaigns have not been compared. If you see something odd, please open an issue.
 
 ## More
 
@@ -108,7 +109,7 @@ python tools/tick_time.py "<user folder>/logs"                                  
 
 </details>
 
-**Next:** a run of 7.1.1 in the game, a late campaign, and Script Performance 8.0, which is written but has not passed its same-seed test yet.
+**Next:** a complete run of 7.1.1, a late campaign, and Script Performance 8.0, which is written but has not passed its same-seed test yet.
 
 ## Credits and licence
 
