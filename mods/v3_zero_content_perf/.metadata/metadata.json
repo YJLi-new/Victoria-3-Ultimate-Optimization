@@ -1,0 +1,16 @@
+{
+  "name": "Faster Ticks: Script Performance",
+  "id": "com.v3infra.antigravity.zero_content_perf",
+  "version": "7.1.1",
+  "supported_game_version": "1.15.3",
+  "short_description": "Rewrites script files of Victoria 3 1.15.3 to reach the same results with less work, and draws less detail on the map. For 1.15.3 without other mods that change rules.",
+  "tags": [
+    "Utilities",
+    "Fixes",
+    "Graphics"
+  ],
+  "relationships": [],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

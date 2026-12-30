@@ -1,0 +1,115 @@
+<div align="center">
+
+# 维多利亚 3：更快的 Tick
+
+**一键安装的加速 mod。在我们的测试里，《维多利亚 3》的模拟速度达到原版的约 1.6 倍。**<br>
+不加新内容，不改规则。适用于 Windows 上 Steam 版的 1.15.3。
+
+![游戏版本](https://img.shields.io/badge/Victoria%203-1.15.3-7a1f2b)
+![状态](https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E5%AE%9E%E9%AA%8C%E6%80%A7-orange)
+![计时范围](https://img.shields.io/badge/%E8%AE%A1%E6%97%B6%E8%8C%83%E5%9B%B4-%E4%BB%85%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%B8%B8%E6%88%8F%E5%B9%B4-lightgrey)
+
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+</div>
+
+## 安装
+
+1. **[下载 ZIP](https://github.com/YJLi-new/victoria3-faster-ticks/archive/refs/heads/main.zip)** 并解压。
+2. 关闭游戏，双击 **`install.bat`**。如果 Windows 提示文件来自网络，点“更多信息”，再点“仍要运行”（或直接点“运行”）。
+3. 打开 Steam，用桌面上新出现的快捷方式 **Victoria 3 (Faster Ticks)** 进入游戏。
+
+这样就好了。快捷方式会带着 mod 直接启动游戏，不用在 Paradox 启动器里设置。安装程序不会改动游戏文件、存档和播放集。想全部卸载，双击 `uninstall.bat`。
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/chart-zh-dark.svg">
+  <img src="docs/chart-zh-light.svg" width="800" alt="模拟一个游戏年的用时：原版 122.4 秒，装上两个 mod 76.1 秒">
+</picture>
+
+<sub>1836 年全年，所有国家由 AI 操作；1280×720 窗口、最低画质，测试电脑是 i7-13620H 加 RTX 5070 笔记本显卡。<br>其他画面设置和更晚的年份，结果可能不同。</sub>
+
+</div>
+
+## 两个 mod
+
+| | 作用 | 代价 |
+|---|---|---|
+| **Tick Pacing** | 5 速时，游戏不再在一个 tick 中途停下来重画屏幕。暂停、降速或打开侧边面板后，约 1 秒内恢复正常。 | 5 速时画面帧率下降，较重的 tick 上可能卡顿，最长约 1 秒 |
+| **Script Performance** | 重写了 21 个游戏脚本文件，用更少的计算得到相同的结果。地图上画的细节也更少。 | 没有泛光、阴影和城市烟雾；缩小地图时，船只、军队和建筑更早消失；地图标记、旗帜和提醒刷新变慢 |
+
+大部分提速来自 Tick Pacing。在一个月的测试里，单用 Script Performance 只省约 2% 到 4%。
+
+## 开玩之前
+
+- **请开新战役。** 把这些 mod 加进已有存档，预计会让该存档失去成就资格。
+- **和其他 mod 一起用：** 如果你启用了会改规则的 mod，快捷方式会保留它们，并关闭 Script Performance，因为它只在没有其他 mod 的游戏上检查过。
+- **游戏更新后：** 只要版本不是 1.15.3，快捷方式就不会启用 Script Performance；不是 1.15 时，两个 mod 都不启用。
+- **铁人和多人模式：** 提速会很小，因为游戏在这两种模式下禁止 Tick Pacing 用到的命令。我们还没有测试过这两种模式。
+- **习惯用 Paradox 启动器？** 需要先把两个 mod 加入播放集，否则不会生效。启动器不会做上面这些检查：游戏更新后，或使用会改规则的 mod 时，请自己把 Script Performance 移出播放集。
+
+## 会改变游戏吗？
+
+设计上不会。用同一个随机种子跑三个月，原版和 Script Performance 7.1 写出的存档一致：510 万行里，只有运行信息和一个 AI 字段不同，而两局原版之间，这个字段也会不同。这只是一次比较，没有包含 Tick Pacing。Tick Pacing 只改变重画屏幕的时机，但还没有比较过它的存档。
+
+之后又做了一次独立的逐行复查，发现有一处改动在少数情况下会影响 AI 的行为。这一处和另外两处较小的改动都已去掉。这里发布的 7.1.1 就是去掉这三处之后的 7.1；它本身还没有在游戏里运行或计时，更长的战役也还没有比较过。如果发现异常，欢迎提 issue。
+
+## 更多
+
+<details>
+<summary><b>详细测试结果</b></summary>
+
+<br>
+
+模拟一个游戏年的秒数，均值 ± 标准差。同一轮测试里，原版和 mod 交替运行。
+
+| 轮次 | 配置 | 声音、日志 | 局数 | 秒 | 比原版 |
+|---|---|---|---|---|---|
+| B | 原版 | 开 | 3 | 122.4 ± 3.0 | |
+| B | 两个 mod，与快捷方式的启动方式相同 | 开 | 1 | 76.1 | **−38%** |
+| B | Script Performance + 游戏自带开关* | 开 | 3 | 75.3 ± 2.2 | **−38%** |
+| C | 原版 | 开 | 3 | 125.0 ± 3.4 | |
+| C | 两个 mod | 关 | 3 | 68.8 ± 1.5 | **−45%** |
+| C | Script Performance + 游戏自带开关* | 关 | 3 | 68.3 ± 2.0 | **−45%** |
+
+\* Tick Pacing 只在 5 速、没开面板时做的事，`--disable_renderframeifneeded` 会一直做。它在铁人模式下应该也有效，但我们没有测试过。两者只能选一个，不要同时用。
+
+- 这些测试用的是 Script Performance 7.0（B 轮）和 7.1（C 轮）。所有 mod 局还用了 `--random_log_override=0`，快捷方式会自动加上它。每局都是每年存档一次。
+- “关”指关掉声音和大部分日志。原版只在两者都开着时计过时，所以 −45% 也包含关掉它们的效果。安装程序不会动你的声音和日志。
+- Tick Pacing 单独的效果只比较过一次（D 轮），而且那局原版异常慢，只能当作线索。
+- A 到 D 四轮共 39 局一整年的数据在 [`data/benchmarks.csv`](data/benchmarks.csv)，更早版本的测试没有收录。
+
+</details>
+
+<details>
+<summary><b>自己验证</b></summary>
+
+<br>
+
+只需要 Python 3，不用装别的。
+
+```bash
+python tools/show_changes.py "D:/SteamLibrary/steamapps/common/Victoria 3" --diff   # 列出每一行脚本改动
+python tools/compare_saves.py vanilla.v3 modded.v3                                  # 比较两份同种子的文本存档
+python tools/tick_time.py "<用户目录>/logs"                                          # 计算一局的模拟用时
+```
+
+</details>
+
+<details>
+<summary><b>试过但没用的办法</b></summary>
+
+<br>
+
+- **把线程挪到快核心上。** 游戏本来就用很多线程（测试电脑上是 18 个工作线程）。手动调度后，单局对比是约 128 秒，不调度是 94 秒。
+- **GPU 和 TensorFlow。** mod 不能运行这类代码。在游戏外单独测试时，只有数据量较大、并且已经在显存里，显卡才明显更快；算上拷贝数据的时间，优势就基本没有了。
+- **DirectX 12。** 我们只试过一次，1.15.3 启动后立刻退出。
+
+</details>
+
+**接下来：** 在游戏里运行 7.1.1，测试后期战役，以及已写好、但还没通过同种子测试的 Script Performance 8.0。
+
+## 致谢与许可
+
+由 Claude 和 Gemini 两个 AI 智能体并行编写和测试。我们自己的代码采用 [MIT 许可](LICENSE)。`mods/v3_zero_content_perf` 里的脚本和着色器是修改过的《维多利亚 3》文件，版权仍归 Paradox Interactive 所有，依据其[用户协议](https://legal.paradoxplaza.com/eula?locale=en)作为非商业 mod 分享。本项目与 Paradox Interactive 没有关联。

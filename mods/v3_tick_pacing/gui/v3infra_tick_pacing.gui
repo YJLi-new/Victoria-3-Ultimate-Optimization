@@ -1,0 +1,78 @@
+﻿# V3 Tick Pacing 0.2
+#
+# WHY  The simulation thread regularly stops in the middle of a tick so that the interface
+#      and graphics can read game data. GameStateTick.RenderFrameIfNeeded is the engine's own
+#      switch for these stops. The official launch option --disable_renderframeifneeded turns
+#      it off for the whole session ("Sacrifice sub-tick rendering for tick speed").
+# WHAT Off (0) only at speed 5, not paused, no side panel open, no pause menu, single player.
+#      On (1, the game's default) in every other case.
+# COST Fewer frames per second while it is off. Pausing, slowing down or opening a panel
+#      turns it on again.
+# HOW  Every command decides between 0 and 1 at the moment it runs, from the same condition.
+#      So a late, repeated or out-of-order command still sets the right value. Each change
+#      sends it three times (0, 0.5 and 2 s), because the console drops a command that
+#      arrives while another one runs, which happens in the long first frame after loading.
+# NOTE GetGameSpeed counts from 1 to 5 (0 while paused), but SetGameSpeed counts from 0 to 4.
+#      So "greater than 4" means speed 5 only.
+#      Files in gui/ change the game checksum: adding this mod to an existing save is
+#      expected to disable achievements in that save.
+#      Leaving a running speed 5 game straight into multiplayer, without the pause menu,
+#      may keep the switch off for that session. It only affects redrawing.
+#      The number is required: without it the engine FLIPS the switch instead of reading it.
+#      The engine refuses console commands in multiplayer and ironman: no effect there.
+#      Together with --disable_renderframeifneeded this file turns the switch on again
+#      whenever the condition is false. Use one or the other.
+widget = {
+	name = "v3infra_tick_pacing"
+	size = { 1 1 }
+	alwaystransparent = yes
+	visible = "[IsInGame]"
+
+	widget = {
+		name = "v3infra_tick_pacing_fast"
+		size = { 1 1 }
+		alwaystransparent = yes
+		visible = "[And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) )]"
+		state = {
+			name = _show
+			next = v3infra_tp_fast_2
+			duration = 0.5
+			on_start = "[ExecuteConsoleCommand( Select_CString( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ), 'GameStateTick.RenderFrameIfNeeded 0', 'GameStateTick.RenderFrameIfNeeded 1' ) )]"
+		}
+		state = {
+			name = v3infra_tp_fast_2
+			next = v3infra_tp_fast_3
+			duration = 1.5
+			on_start = "[ExecuteConsoleCommand( Select_CString( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ), 'GameStateTick.RenderFrameIfNeeded 0', 'GameStateTick.RenderFrameIfNeeded 1' ) )]"
+		}
+		state = {
+			name = v3infra_tp_fast_3
+			duration = 0.1
+			on_start = "[ExecuteConsoleCommand( Select_CString( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ), 'GameStateTick.RenderFrameIfNeeded 0', 'GameStateTick.RenderFrameIfNeeded 1' ) )]"
+		}
+	}
+
+	widget = {
+		name = "v3infra_tick_pacing_normal"
+		size = { 1 1 }
+		alwaystransparent = yes
+		visible = "[Not( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ) )]"
+		state = {
+			name = _show
+			next = v3infra_tp_normal_2
+			duration = 0.5
+			on_start = "[ExecuteConsoleCommand( Select_CString( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ), 'GameStateTick.RenderFrameIfNeeded 0', 'GameStateTick.RenderFrameIfNeeded 1' ) )]"
+		}
+		state = {
+			name = v3infra_tp_normal_2
+			next = v3infra_tp_normal_3
+			duration = 1.5
+			on_start = "[ExecuteConsoleCommand( Select_CString( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ), 'GameStateTick.RenderFrameIfNeeded 0', 'GameStateTick.RenderFrameIfNeeded 1' ) )]"
+		}
+		state = {
+			name = v3infra_tp_normal_3
+			duration = 0.1
+			on_start = "[ExecuteConsoleCommand( Select_CString( And( And( And( Not(TimeKeeper.IsPaused), GreaterThan_int32(TimeKeeper.GetGameSpeed, '(int32)4') ), And( Not(InformationPanelBar.IsAnyPanelOpen), Not(IsPauseMenuShown) ) ), Not(GameHasMultiplePlayers) ), 'GameStateTick.RenderFrameIfNeeded 0', 'GameStateTick.RenderFrameIfNeeded 1' ) )]"
+		}
+	}
+}

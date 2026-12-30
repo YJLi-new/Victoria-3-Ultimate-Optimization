@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Stored byte for byte: Windows scripts need their line endings, and the game reads the mod files as they are
+# (script line numbers feed its random seed).
+*.bat -text
+*.ps1 -text
+mods/** -text

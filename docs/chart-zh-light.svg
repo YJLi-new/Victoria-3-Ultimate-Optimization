@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 166" width="800" height="166" role="img" aria-label="模拟一个游戏年的用时：原版 122.4 秒，装上两个 mod 76.1 秒">
+<text x="16" y="28" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#191919">模拟一个游戏年的用时</text><text x="16" y="50" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="13" fill="#666666">单位为秒，越短越好。原版是 3 局平均，细线是最快和最慢的一局；mod 是 1 局。</text>
+<text x="128" y="90" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" fill="#191919">原版</text><path d="M140 74h558.8a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-558.8z" fill="#b4b4b4"/>
+<path d="M689.1 85H717.1M689.1 80v10M717.1 80v10" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="727.1" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#191919">122.4</text>
+<text x="128" y="134" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" fill="#191919">装上两个 mod</text><path d="M140 118h346.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-346.2z" fill="#257de0"/>
+<text x="500.2" y="134" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#191919">76.1</text>
+<path d="M140 66V150" stroke="#c8c8c8" stroke-width="1"/></svg>

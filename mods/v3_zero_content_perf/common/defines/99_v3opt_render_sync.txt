@@ -1,0 +1,46 @@
+﻿# Faster Ticks: Script Performance 7.1.1
+# Purely non-gameplay UI/render-thread cadence and visual VFX relief to shorten
+# inter-tick main-thread stalls. Zero NEconomy / NPops / NAI / NPolitics / NMilitary / NDiplomacy changes.
+
+NJominiGraphics = {
+	BLOOM_ITERATIONS = 0								# Vanilla: 6 (pure GPU post-effect bloom passes)
+}
+
+NGraphics = {
+	DRAW_SHADOWS_CUTOFF = 0								# Vanilla: 400 (matches true_low shadows disabled; skips shadow culling)
+	MAP_MARKER_FULL_UPDATE_FREQUENCY = 2.5				# Vanilla: 1.0s (pure UI marker refresh cadence)
+	COA_FLAGS_FRAMES_BETWEEN_UPDATES = 120				# Vanilla: 30 frames (pure CoA texture refresh cadence in ingameinterfacehandler.cpp)
+	ALERTS_FRAMES_BETWEEN_UPDATES = 12					# Vanilla: 5 frames (pure UI alert polling cadence)
+	DYNAMIC_TERRAIN_LAZY_UPDATE_PROVINCES_PER_FRAME = 4	# Vanilla: 16 (limits per-frame visual terrain rebuild budget)
+	DYNAMIC_TERRAIN_LAZY_UPDATE_MAX_TIME_PER_FRAME = 0.0005	# Vanilla: 0.0012s (pure visual terrain budget cap)
+	REVOLUTION_MAP_OBJECT_UPDATE_PROVINCES_PER_FRAME = 4	# Vanilla: 16 (limits per-frame visual revolution map-object rebuilds)
+	REVOLUTION_MAP_OBJECT_UPDATE_MAX_TIME_PER_FRAME = 0.0008	# Vanilla: 0.002s (pure visual map object budget cap)
+	FRONT_ENTITIES_CUTOFF = 180							# Vanilla: 300 (hides 3D front dioramas sooner when zoomed out)
+	BATTLE_ENTITIES_CUTOFF = 180						# Vanilla: 300 (hides 3D battle dioramas sooner when zoomed out)
+	HARVEST_CONDITION_ENTITIES_CUTOFF = 250				# Vanilla: 600 (hides 3D weather VFX entities sooner when zoomed out)
+}
+
+NCities = {
+	RESIDENTIAL_CHANGE_DELAY = 15.0						# Vanilla: 5.0s (reduces visual city residential mesh swap churn)
+	CITY_VFX_MAX_ENTITIES = 0							# Vanilla: 128 (pure visual chimney smoke / city VFX entities)
+	CITY_VFX_ZOOM_CUTOFF = 0							# Vanilla: 250 (pure visual VFX cutoff)
+	CITY_PARTICLES_ZOOM_CUTOFF = 0						# Vanilla: 200 (pure visual city particle cutoff)
+	CITY_BUILDINGS_CUTOFF_DISTANCES = { 180 280 420 }	# Vanilla: { 300 400 600 } (pure visual city building LOD cutoff)
+}
+
+NRoutes = {
+	LAND_ENTITIES_CUTOFF = 180							# Vanilla: 300 (pure visual caravan mesh cutoff)
+	NAVAL_ENTITIES_CUTOFF = 300							# Vanilla: 650 (pure visual ship route mesh cutoff)
+	AIR_ENTITIES_CUTOFF = 220							# Vanilla: 450 (pure visual airship route mesh cutoff)
+}
+
+NNavy = {
+	FLEET_DIORAMA_CUTOFF = 250							# Vanilla: 600 (pure visual fleet diorama cutoff)
+	ROUTE_SHIPS_MAX = 4									# Vanilla: 10 (pure visual ship meshes per naval route)
+}
+
+NProvinceHighlight = {
+	TEXTURE_WIDTH = 1024								# Vanilla: 2048 (4x fewer hover-highlight RT pixels)
+	TEXTURE_HEIGHT = 512								# Vanilla: 1024
+	SAMPLE_COUNT = 8									# Vanilla: 16 (pure GPU hover highlight Poisson samples)
+}

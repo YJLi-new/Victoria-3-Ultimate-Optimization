@@ -1,0 +1,15 @@
+{
+  "name": "Faster Ticks: Tick Pacing",
+  "id": "v3infra.claude.tick_pacing",
+  "version": "0.2.0",
+  "game_id": "victoria3",
+  "supported_game_version": "1.15.*",
+  "short_description": "At speed 5 with no panel open, the simulation no longer stops mid-tick to redraw the screen. No rules, numbers, events or AI are touched.",
+  "tags": [
+    "Utilities"
+  ],
+  "relationships": [],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

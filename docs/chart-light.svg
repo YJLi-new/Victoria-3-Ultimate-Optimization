@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 166" width="800" height="166" role="img" aria-label="Time to simulate one in-game year: vanilla 122.4 seconds, with both mods 76.1 seconds">
+<text x="16" y="28" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#191919">Time to simulate one in-game year</text><text x="16" y="50" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="13" fill="#666666">Seconds, shorter is better. Vanilla is the mean of 3 runs, the thin line spans them; the mods had 1 run.</text>
+<text x="128" y="90" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" fill="#191919">Vanilla</text><path d="M140 74h558.8a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-558.8z" fill="#b4b4b4"/>
+<path d="M689.1 85H717.1M689.1 80v10M717.1 80v10" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="727.1" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#191919">122.4</text>
+<text x="128" y="134" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" fill="#191919">With both mods</text><path d="M140 118h346.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-346.2z" fill="#257de0"/>
+<text x="500.2" y="134" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#191919">76.1</text>
+<path d="M140 66V150" stroke="#c8c8c8" stroke-width="1"/></svg>
