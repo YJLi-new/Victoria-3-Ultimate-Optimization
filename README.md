@@ -1,6 +1,6 @@
 <div align="center">
 
-# Victoria 3: Faster Ticks
+# Victoria 3 Ultimate Optimization
 
 **A one-click mod pack that made Victoria 3 simulate about 1.6 times as fast in our tests.**<br>
 No new content, no changed rules. For version 1.15.3 on Windows with Steam.
@@ -15,7 +15,7 @@ No new content, no changed rules. For version 1.15.3 on Windows with Steam.
 
 ## Install
 
-1. **[Download the ZIP](https://github.com/YJLi-new/victoria3-faster-ticks/archive/refs/heads/main.zip)** and extract it.
+1. **[Download the ZIP](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/archive/refs/heads/main.zip)** and extract it.
 2. Close the game and double-click **`install.bat`**. If Windows warns about a downloaded file, choose *More info*, then *Run anyway* (or just *Run*).
 3. Open Steam and play with the new desktop shortcut **Victoria 3 (Faster Ticks)**.
 

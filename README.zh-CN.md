@@ -1,6 +1,6 @@
 <div align="center">
 
-# 维多利亚 3：更快的 Tick
+# Victoria 3 Ultimate Optimization
 
 **一键安装的加速 mod。在我们的测试里，《维多利亚 3》的模拟速度达到原版的约 1.6 倍。**<br>
 不加新内容，不改规则。适用于 Windows 上 Steam 版的 1.15.3。
@@ -15,7 +15,7 @@
 
 ## 安装
 
-1. **[下载 ZIP](https://github.com/YJLi-new/victoria3-faster-ticks/archive/refs/heads/main.zip)** 并解压。
+1. **[下载 ZIP](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/archive/refs/heads/main.zip)** 并解压。
 2. 关闭游戏，双击 **`install.bat`**。如果 Windows 提示文件来自网络，点“更多信息”，再点“仍要运行”（或直接点“运行”）。
 3. 打开 Steam，用桌面上新出现的快捷方式 **Victoria 3 (Faster Ticks)** 进入游戏。
 
