@@ -19,7 +19,7 @@ No new content, no changed rules. For version 1.15.3 on Windows with Steam.
 2. Close the game and double-click **`install.bat`**. If Windows warns about a downloaded file, choose *More info*, then *Run anyway* (or just *Run*).
 3. Open Steam and play with the new desktop shortcut **Victoria 3 (Faster Ticks)**.
 
-That is all. The shortcut starts the game directly with the mods on, so there is nothing to set in the Paradox launcher. The installer does not touch the game's files, your saves or your playsets. To remove everything, double-click `uninstall.bat`.
+That is all. The shortcut starts the game directly with the mods on, so there is nothing to set in the Paradox launcher. The first start takes longer than usual, because the game prepares about 60 changed shaders once. The installer does not touch the game's files, your saves or your playsets. To remove everything, double-click `uninstall.bat`.
 
 <div align="center">
 
@@ -54,7 +54,7 @@ Most of the speed-up comes from Tick Pacing. In one-month runs, Script Performan
 
 It is built not to. With the same random seed, vanilla and Script Performance 7.1 wrote matching saves after three in-game months: out of 5.1 million lines, only run details and one AI field differed, and that field also differs between two vanilla runs. That was a single comparison, without Tick Pacing. Tick Pacing only changes when the screen is redrawn, but its saves have not been compared.
 
-A separate line-by-line review then found one edit that could change AI behaviour in rare situations. It was removed, along with two smaller ones. The version here, 7.1.1, is 7.1 without those three edits; it has no completed run yet. The only attempt so far broke because of the folder problem described above, and the corrected installer has not been tried in the game. It has not been timed, and longer campaigns have not been compared. If you see something odd, please open an issue.
+A separate line-by-line review then found one edit that could change AI behaviour in rare situations. It was removed, along with two smaller ones. The version here, 7.1.1, is 7.1 without those three edits. It has completed one short run, January to March 1836, with the mods set up by this installer and a Documents folder with a Chinese name. Both mods worked and there were no new errors. Its speed, its saves and longer campaigns have not been compared yet. If you see something odd, please open an issue.
 
 ## More
 
@@ -109,7 +109,7 @@ python tools/tick_time.py "<user folder>/logs"                                  
 
 </details>
 
-**Next:** a complete run of 7.1.1, a late campaign, and Script Performance 8.0, which is written but has not passed its same-seed test yet.
+**Next:** a timed year with 7.1.1, a late campaign, and Script Performance 8.0, which is written but has not passed its same-seed test yet.
 
 ## Credits and licence
 
