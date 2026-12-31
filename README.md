@@ -8,8 +8,6 @@
 No new content, no changed rules. For version 1.15.3 on Windows with Steam.
 
 ![Game version](https://img.shields.io/badge/Victoria%203-1.15.3-7a1f2b)
-![Status](https://img.shields.io/badge/status-experimental-orange)
-![Tested](https://img.shields.io/badge/timed-first%20game%20year%20only-lightgrey)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -106,7 +104,7 @@ python tools/tick_time.py "<user folder>/logs"                                  
 <br>
 
 - **Moving threads to the fast cores.** The game already uses many threads (18 workers on the test PC). Steering them by hand took about 128 seconds instead of 94 in our single comparison.
-- **The GPU and TensorFlow.** A mod cannot run such code. In separate tests outside the game, the graphics card was clearly faster only on large batches already in its memory. Copying the data used up most or all of that lead.
+- **The GPU and TensorFlow.** In separate micro-benchmarks outside the game, the graphics card was clearly faster only on large batches already in its memory; on small per-tick batches, host-device copy overhead used up most or all of that lead.
 - **DirectX 12.** In our one attempt, 1.15.3 exited right after starting.
 
 </details>
@@ -115,4 +113,4 @@ python tools/tick_time.py "<user folder>/logs"                                  
 
 ## Credits and licence
 
-Our own code is under the [MIT licence](LICENSE). The script and shader files in `mods/v3_zero_content_perf` are modified Victoria 3 files. They remain © Paradox Interactive and are shared as a non-commercial mod under its [User Agreement](https://legal.paradoxplaza.com/eula?locale=en). This project is not affiliated with Paradox Interactive.
+Our own code is under the [MIT licence](LICENSE). The modified game script and shader files in `mods/v3_zero_content_perf` derive from Victoria 3.

@@ -8,8 +8,6 @@
 不加新内容，不改规则。适用于 Windows 上 Steam 版的 1.15.3。
 
 ![游戏版本](https://img.shields.io/badge/Victoria%203-1.15.3-7a1f2b)
-![状态](https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E5%AE%9E%E9%AA%8C%E6%80%A7-orange)
-![计时范围](https://img.shields.io/badge/%E8%AE%A1%E6%97%B6%E8%8C%83%E5%9B%B4-%E4%BB%85%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%B8%B8%E6%88%8F%E5%B9%B4-lightgrey)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -106,7 +104,7 @@ python tools/tick_time.py "<用户目录>/logs"                                 
 <br>
 
 - **把线程挪到快核心上。** 游戏本来就用很多线程（测试电脑上是 18 个工作线程）。手动调度后，单局对比是约 128 秒，不调度是 94 秒。
-- **GPU 和 TensorFlow。** mod 不能运行这类代码。在游戏外单独测试时，只有数据量较大、并且已经在显存里，显卡才明显更快；算上拷贝数据的时间，优势就基本没有了。
+- **GPU 和 TensorFlow。** 在游戏外的独立微基准测试中，只有数据量较大、并且已经在显存里时显卡才明显更快；在小批量逐 tick 数据上，算上显存往返拷贝时间后优势就基本抵消了。
 - **DirectX 12。** 我们只试过一次，1.15.3 启动后立刻退出。
 
 </details>
@@ -115,4 +113,4 @@ python tools/tick_time.py "<用户目录>/logs"                                 
 
 ## 致谢与许可
 
-我们自己的代码采用 [MIT 许可](LICENSE)。`mods/v3_zero_content_perf` 里的脚本和着色器是修改过的《维多利亚 3》文件，版权仍归 Paradox Interactive 所有，依据其[用户协议](https://legal.paradoxplaza.com/eula?locale=en)作为非商业 mod 分享。本项目与 Paradox Interactive 没有关联。
+我们自己的代码采用 [MIT 许可](LICENSE)。`mods/v3_zero_content_perf` 中修改过的脚本和着色器源自《维多利亚 3》。
