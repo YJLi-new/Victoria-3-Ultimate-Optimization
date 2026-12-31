@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/cover.png" width="340" alt="封面：指针冲进红区的黄铜蒸汽压力表">
+
 # Victoria 3 Ultimate Optimization
 
 **一键安装的加速 mod。在我们的测试里，《维多利亚 3》的模拟速度达到原版的约 1.6 倍。**<br>

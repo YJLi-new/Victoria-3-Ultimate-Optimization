@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/cover.png" width="340" alt="Cover: a brass steam gauge with its needle in the red zone">
+
 # Victoria 3 Ultimate Optimization
 
 **A one-click mod pack that made Victoria 3 simulate about 1.6 times as fast in our tests.**<br>
