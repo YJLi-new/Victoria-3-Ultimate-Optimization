@@ -105,6 +105,7 @@ bool QueryHostMemoryMb(double& avail_ram_mb, double& avail_commit_mb) {
 void PrintUsage() {
     std::fprintf(stderr,
         "Usage: v3_mem_launcher.exe --exe <path> --dll <path> "
+        "[--play-mode] [--work-dir <dir>] "
         "[--mem-limit-mb 14500] [--min-ram-mb 2048] [--min-commit-mb 3072] "
         "[--timeout-s 300] [--require-lock] [--allow-any-dll-dir] -- [child args...]\n");
 }
@@ -114,12 +115,14 @@ void PrintUsage() {
 int wmain(int argc, wchar_t** argv) {
     std::wstring exe_path;
     std::wstring dll_path;
+    std::wstring work_dir_arg;
     uint64_t mem_limit_mb = 14500;
     double min_ram_mb = 2048.0;
     double min_commit_mb = 3072.0;
     int timeout_s = 300;
     bool require_lock = false;
     bool allow_any_dll_dir = false;
+    bool play_mode = false;
     std::vector<std::wstring> child_args;
 
     for (int i = 1; i < argc; ++i) {
@@ -131,6 +134,10 @@ int wmain(int argc, wchar_t** argv) {
             exe_path = argv[++i];
         } else if (a == L"--dll" && i + 1 < argc) {
             dll_path = argv[++i];
+        } else if (a == L"--work-dir" && i + 1 < argc) {
+            work_dir_arg = argv[++i];
+        } else if (a == L"--play-mode") {
+            play_mode = true;
         } else if (a == L"--mem-limit-mb" && i + 1 < argc) {
             mem_limit_mb = std::wcstoull(argv[++i], nullptr, 10);
         } else if (a == L"--min-ram-mb" && i + 1 < argc) {
@@ -195,30 +202,47 @@ int wmain(int argc, wchar_t** argv) {
         }
     }
 
-    double ram_mb = 0.0, commit_mb = 0.0;
-    if (!QueryHostMemoryMb(ram_mb, commit_mb)) {
-        std::fprintf(stderr, "[v3_mem_launcher] SAFETY REFUSAL: GlobalMemoryStatusEx failed.\n");
-        return 6;
-    }
-    if (ram_mb < min_ram_mb || commit_mb < min_commit_mb) {
-        std::fprintf(stderr,
-            "[v3_mem_launcher] SAFETY REFUSAL: insufficient memory before launch (RAM=%.0f MB < %.0f MB or Commit=%.0f MB < %.0f MB).\n",
-            ram_mb, min_ram_mb, commit_mb, min_commit_mb);
-        return 6;
+    std::wstring work_dir_full;
+    if (!work_dir_arg.empty()) {
+        if (!GetCanonicalPath(work_dir_arg, work_dir_full) ||
+            GetFileAttributesW(work_dir_full.c_str()) == INVALID_FILE_ATTRIBUTES) {
+            std::fwprintf(stderr, L"[v3_mem_launcher] Working directory not found: %ls\n", work_dir_arg.c_str());
+            return 3;
+        }
+    } else if (play_mode) {
+        const size_t sep = exe_full.find_last_of(L"\\/");
+        if (sep != std::wstring::npos) {
+            work_dir_full = exe_full.substr(0, sep);
+        }
     }
 
-    HANDLE job = CreateJobObjectW(nullptr, nullptr);
-    if (!job) {
-        std::fprintf(stderr, "[v3_mem_launcher] CreateJobObjectW failed (err=%lu).\n", GetLastError());
-        return 7;
-    }
-    JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
-    jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-    jeli.ProcessMemoryLimit = static_cast<SIZE_T>(mem_limit_mb) * 1024ULL * 1024ULL;
-    if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli))) {
-        std::fprintf(stderr, "[v3_mem_launcher] SetInformationJobObject failed (err=%lu).\n", GetLastError());
-        CloseHandle(job);
-        return 7;
+    HANDLE job = nullptr;
+    if (!play_mode) {
+        double ram_mb = 0.0, commit_mb = 0.0;
+        if (!QueryHostMemoryMb(ram_mb, commit_mb)) {
+            std::fprintf(stderr, "[v3_mem_launcher] SAFETY REFUSAL: GlobalMemoryStatusEx failed.\n");
+            return 6;
+        }
+        if (ram_mb < min_ram_mb || commit_mb < min_commit_mb) {
+            std::fprintf(stderr,
+                "[v3_mem_launcher] SAFETY REFUSAL: insufficient memory before launch (RAM=%.0f MB < %.0f MB or Commit=%.0f MB < %.0f MB).\n",
+                ram_mb, min_ram_mb, commit_mb, min_commit_mb);
+            return 6;
+        }
+
+        job = CreateJobObjectW(nullptr, nullptr);
+        if (!job) {
+            std::fprintf(stderr, "[v3_mem_launcher] CreateJobObjectW failed (err=%lu).\n", GetLastError());
+            return 7;
+        }
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        jeli.ProcessMemoryLimit = static_cast<SIZE_T>(mem_limit_mb) * 1024ULL * 1024ULL;
+        if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli))) {
+            std::fprintf(stderr, "[v3_mem_launcher] SetInformationJobObject failed (err=%lu).\n", GetLastError());
+            CloseHandle(job);
+            return 7;
+        }
     }
 
     std::wstring cmdline = QuoteArg(exe_full);
@@ -241,24 +265,24 @@ int wmain(int argc, wchar_t** argv) {
             FALSE,
             create_flags,
             nullptr,
-            nullptr,
+            work_dir_full.empty() ? nullptr : work_dir_full.c_str(),
             &si,
             &pi)) {
         std::fprintf(stderr, "[v3_mem_launcher] CreateProcessW failed (err=%lu).\n", GetLastError());
-        CloseHandle(job);
+        if (job) CloseHandle(job);
         return 8;
     }
 
     auto cleanup_abort = [&](int code) -> int {
-        TerminateJobObject(job, static_cast<UINT>(code));
+        if (job) TerminateJobObject(job, static_cast<UINT>(code));
         TerminateProcess(pi.hProcess, static_cast<UINT>(code));
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
-        CloseHandle(job);
+        if (job) CloseHandle(job);
         return code;
     };
 
-    if (!AssignProcessToJobObject(job, pi.hProcess)) {
+    if (job && !AssignProcessToJobObject(job, pi.hProcess)) {
         std::fprintf(stderr, "[v3_mem_launcher] AssignProcessToJobObject failed (err=%lu).\n", GetLastError());
         return cleanup_abort(9);
     }
@@ -308,6 +332,19 @@ int wmain(int argc, wchar_t** argv) {
             "[v3_mem_launcher] Remote LoadLibraryW returned 0x%08lX and module was not found in child pid=%lu.\n",
             rt_exit, pi.dwProcessId);
         return cleanup_abort(15);
+    }
+
+    if (play_mode) {
+        std::printf("[v3_mem_launcher] Play mode: injected pid=%lu; resuming and detaching...\n",
+            pi.dwProcessId);
+        std::fflush(stdout);
+        if (ResumeThread(pi.hThread) == static_cast<DWORD>(-1)) {
+            std::fprintf(stderr, "[v3_mem_launcher] ResumeThread failed (err=%lu).\n", GetLastError());
+            return cleanup_abort(16);
+        }
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return 0;
     }
 
     std::printf("[v3_mem_launcher] In-memory injected pid=%lu (Job limit=%llu MiB); resuming child...\n",

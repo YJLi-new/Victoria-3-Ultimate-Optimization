@@ -4,8 +4,8 @@
 
 # Victoria 3 Ultimate Optimization
 
-**面向《维多利亚 3》（1.15.3）的零内容改动、零规则改动性能优化项目。**<br>
-同时提供**一键安装的加速 mod（约 1.6 倍）**，以及**需自行编译的原生 C++20/AVX2 引擎优化器源码 + 经 SHA-256 核验的 13 文件脚本配方（全年实测 1.89×–2.03×，不跳过 UI 帧，12 个月存档逐字节一致）**。适用于 Windows 上 Steam 版。
+**面向《维多利亚 3》（1.15.3）的一键性能优化方案：零内容改动、零规则改动。**<br>
+双击 `install.bat` 即可一键安装完整的 **1.89×–2.03× 核验优化栈**（原生 C++20/AVX2 引擎优化器 + 经 SHA-256 核验的 13 文件 `d84` 脚本包 + Tick Pacing，**不跳过 UI 帧**，**12 个月存档逐字节一致**）。适用于 Windows 上 Steam 版。
 
 ![游戏版本](https://img.shields.io/badge/Victoria%203-1.15.3-7a1f2b)
 
@@ -19,7 +19,12 @@
 2. 关闭游戏，双击 **`install.bat`**。如果 Windows 提示文件来自网络，点“更多信息”，再点“仍要运行”（或直接点“运行”）。
 3. 打开 Steam，用桌面上新出现的快捷方式 **Victoria 3 Ultimate Optimization** 进入游戏。
 
-这样就好了。快捷方式会带着 mod 直接启动游戏，不用在 Paradox 启动器里设置。第一次启动会比平时久，因为游戏要重新准备约 60 个改过的着色器，只需要一次。安装程序不会改动游戏文件、存档和播放集。想全部卸载，双击 `uninstall.bat`。
+这样就好了。双击 `install.bat` 时，安装程序会自动完成：
+1. 直接用纯 PowerShell 从你本机 1.15.3 原版文件重建并逐字节 SHA-256 校验 **13 文件 `d84` 脚本包**（`v3_support_order` + `v3_progress_index`，无需安装 Python；若游戏文件版本不同则自动回退到内置 `Script Performance`）。
+2. 自动安装 **原生 C++20/AVX2 引擎优化器**（`v3opt_proto.dll` + `v3_mem_launcher.exe`，核验掩码 `4779519`）：若你已在本地 `native/build/Release/` 自行编译则优先使用本地产物；否则自动从 [GitHub Release `v2.0-native`](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/releases/tag/v2.0-native) 下载并强制校验 SHA-256（离线时若本机装有 MSVC + CMake 也会自动编译，否则优雅回退为仅启用 mod）。
+3. 安装 **Tick Pacing** 并创建桌面快捷方式 **Victoria 3 Ultimate Optimization**，全程不修改游戏安装目录、存档和播放集。
+
+想全部卸载（包括 mod、原生二进制、日志和快捷方式），双击 `uninstall.bat`。
 
 <div align="center">
 
@@ -41,12 +46,12 @@
 
 大部分提速来自 Tick Pacing。在一个月的测试里，单用 Script Performance 只省约 2% 到 4%。
 
-## 原生引擎优化器 + 十三文件脚本配方（1.89×–2.03×，源码自行编译）
+## 原生引擎优化器 + 十三文件脚本配方（1.89×–2.03×，已内置一键安装）
 
-对于希望在**不跳过界面绘制**的前提下获得更高提速的开发者与进阶用户，本仓库现同步公开了零磁盘修改的原生优化器源码与 SHA-256 校验脚本配方：
+双击 `install.bat` 会自动完成以下两项组件的安装与校验（普通玩家无需安装 Python 或编译器；同时也公开完整源码与配方供审查和自编译）：
 
-- **[`native/`](native/README.md)**：C++20/AVX2 内存内引擎优化器（`v3opt_proto.dll`）、带内存上限保护的隔离启动器（`v3_mem_launcher.exe`）、离线自测套件（`v3opt_selftest.exe`）以及独立 AVX2/CUDA Roofline 基准测试。使用 MSVC 2022 + CMake 可 `/W4 /WX` 零警告构建（仓库不含预编译二进制）。
-- **[`scripts_recipe/`](scripts_recipe/README.md)**：零依赖 Python 3 配方（`rebuild.py`、`changes.json`、`progress.json`），直接从你本机 1.15.3 原版文件逐字节重建并校验两包 13 文件 `d84` 脚本模组（`v3_support_order` + `v3_progress_index`），不分发任何原版游戏脚本。
+- **[`native/`](native/README.md)**：C++20/AVX2 内存内引擎优化器（`v3opt_proto.dll`）、支持玩家启动模式（`--play-mode`）的启动器（`v3_mem_launcher.exe`）、离线自测套件（`v3opt_selftest.exe`）以及独立 AVX2/CUDA Roofline 基准测试。预编译二进制托管于 [GitHub Release `v2.0-native`](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/releases/tag/v2.0-native)（Git 源码分支不含二进制），下载时强制核对固定 SHA-256；若你自行在 `native/build/Release/` 编译，`install.bat` 会优先采用你的本地产物。
+- **[`scripts_recipe/`](scripts_recipe/README.md)**：零分发原版资源的 SHA-256 脚本配方（`progress.json`、`changes.json`、`rebuild.py`），直接从你本机 1.15.3 原版文件逐字节重建并校验两包 13 文件 `d84` 脚本模组（`v3_support_order` + `v3_progress_index`）。`install.bat` 已内置纯 PowerShell 5.1 实现。
 
 在 12 个月完整全年观察对照（1836-04-03 至 1837-04-03，共 1,460 个步进间隔，720p DX11、正常音频、12 次月存、**0 界面跳过**）中，核验组合 `4779519`（60 ms 主锁节拍 + 无损 DEFLATE 级别 1）配合 13 文件 `d84` 配方实测如下：
 
@@ -61,7 +66,8 @@
 
 - **请开新战役。** 把这些 mod 加进已有存档，预计会让该存档失去成就资格。
 - **和其他 mod 一起用：** 如果你启用了会改规则的 mod，快捷方式会保留它们，并关闭 Script Performance，因为它只在没有其他 mod 的游戏上检查过。
-- **游戏更新后：** 只要版本不是 1.15.3，快捷方式就不会启用 Script Performance；不是 1.15 时，两个 mod 都不启用。
+- **游戏更新后：** 只要版本不是 1.15.3，快捷方式会自动关闭 1.15.3 脚本包和原生引擎优化器（`v3opt_proto.dll` 自身也会再次核验 1.15.3 PE 时间戳）；不是 1.15 时，全部优化都不启用。
+- **杀毒软件 / Windows Defender 提示：** 由于 `v3_mem_launcher.exe` 采用纯内存加载（不改磁盘文件），部分杀软可能触发启发式误报。`install.bat` 下载的每个二进制都会做固定 SHA-256 校验；如果你更放心自行编译，可直接按 [`native/README.md`](native/README.md) 编译，然后重跑 `install.bat`，安装程序会自动使用你本地的 `native/build/Release/` 产物。
 - **铁人和多人模式：** 提速会很小，因为游戏在这两种模式下禁止 Tick Pacing 用到的命令。我们还没有测试过这两种模式。
 - **习惯用 Paradox 启动器？** 需要先把两个 mod 加入播放集，否则不会生效。启动器不会做上面这些检查：游戏更新后，或使用会改规则的 mod 时，请自己把 Script Performance 移出播放集。
 - **“文档”文件夹的路径里有中文或其他非英文字符？**（例如用户名是中文）请用快捷方式，不要用启动器。游戏读不了这种路径里的 mod 文件，所以安装程序会把它们放到游戏旁边的 `Victoria 3 Faster Ticks` 文件夹；如果不行，就放到 `C:\ProgramData`。最早上传的版本没有这样做，会让游戏出错：**如果你下载的 ZIP 里，README 没有这一段，请重新下载并运行 `install.bat`。**

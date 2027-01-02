@@ -40,7 +40,13 @@ cmake -S native -B native/build -G "Visual Studio 17 2022" -A x64
 cmake --build native/build --config Release
 ```
 
-All C++ targets compile cleanly under `/W4 /WX` (zero warnings, zero errors) with MSVC 19.44+ and Windows 11 SDK.
+All C++ targets compile cleanly under `/W4 /WX` (zero warnings, zero errors) with MSVC 19.44+ and Windows 11 SDK. Once built into `native/build/Release/`, running `install.bat` in the repository root automatically picks up your locally built `v3opt_proto.dll` and `v3_mem_launcher.exe` instead of downloading them from GitHub Releases.
+
+### Player Mode (`v3_mem_launcher.exe --play-mode`)
+
+`v3_mem_launcher.exe` supports two modes:
+- **Player mode (`--play-mode`, used by `install.bat` desktop shortcut)**: launches `victoria3.exe` suspended with `--work-dir <Victoria 3>/binaries`, injects `v3opt_proto.dll` in memory, verifies the module loaded, resumes `victoria3.exe`, and exits immediately with code `0` (no benchmark JobObject memory kill or 300-second timeout).
+- **Benchmark mode (default, without `--play-mode`)**: attaches a Windows Job Object memory limit (`--mem-limit-mb 14500`), monitors free RAM/Commit, and enforces `--timeout-s`.
 
 ### Run Offline Self-Tests
 

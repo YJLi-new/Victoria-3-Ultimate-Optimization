@@ -4,8 +4,8 @@
 
 # Victoria 3 Ultimate Optimization
 
-**Performance optimizations for Victoria 3 (1.15.3) with zero new content and zero rule changes.**<br>
-Includes a **one-click mod pack (~1.6×)** and a **source-built native C++20/AVX2 engine optimizer + verified 13-file script recipe (1.89×–2.03× verified annual speedup, 0 UI skip, 100% 12-month save parity)**. For Windows with Steam.
+**One-click performance optimization for Victoria 3 (1.15.3) with zero new content and zero rule changes.**<br>
+Double-clicking `install.bat` now installs the **full verified 1.89×–2.03× stack** (native C++20/AVX2 engine optimizer + SHA-256-verified 13-file `d84` script pack + Tick Pacing, **0 UI skip**, **100% 12-month byte-exact save parity**). For Windows with Steam.
 
 ![Game version](https://img.shields.io/badge/Victoria%203-1.15.3-7a1f2b)
 
@@ -19,7 +19,12 @@ Includes a **one-click mod pack (~1.6×)** and a **source-built native C++20/AVX
 2. Close the game and double-click **`install.bat`**. If Windows warns about a downloaded file, choose *More info*, then *Run anyway* (or just *Run*).
 3. Open Steam and play with the new desktop shortcut **Victoria 3 Ultimate Optimization**.
 
-That is all. The shortcut starts the game directly with the mods on, so there is nothing to set in the Paradox launcher. The first start takes longer than usual, because the game prepares about 60 changed shaders once. The installer does not touch the game's files, your saves or your playsets. To remove everything, double-click `uninstall.bat`.
+That is all. During installation, `install.bat` automatically:
+1. Reconstructs and SHA-256-verifies the **13-file `d84` script pack** (`v3_support_order` + `v3_progress_index`) locally from your own Victoria 3 `1.15.3` files in pure PowerShell (no Python required; falls back cleanly to the bundled `Script Performance` mod if game files differ).
+2. Installs the **native C++20/AVX2 engine optimizer** (`v3opt_proto.dll` + `v3_mem_launcher.exe`, verified mask `4779519`): it uses your own local build in `native/build/Release/` if present, otherwise downloads the SHA-256-verified binaries from [GitHub Release `v2.0-native`](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/releases/tag/v2.0-native) (or builds locally if offline with MSVC + CMake, or falls back cleanly to mods-only).
+3. Installs **Tick Pacing** and creates the desktop shortcut **Victoria 3 Ultimate Optimization**, which launches the game directly without touching the game's files, your saves, or your playsets.
+
+To remove everything (mods, native binaries, logs, and shortcut), double-click `uninstall.bat`.
 
 <div align="center">
 
@@ -41,12 +46,12 @@ That is all. The shortcut starts the game directly with the mods on, so there is
 
 Most of the speed-up comes from Tick Pacing. In one-month runs, Script Performance alone saved about 2 to 4%.
 
-## Native Engine Optimizer + Verified 13-File Script Recipe (1.89×–2.03×, build from source)
+## Native Engine Optimizer + Verified 13-File Script Recipe (1.89×–2.03×, included in `install.bat`)
 
-For developers and advanced users who want deeper speedups **without skipping UI frames**, this repository now also includes the source code for our zero-disk-patch native optimizer and a SHA-256-verified script patch recipe:
+`install.bat` automatically sets up both components below (no Python or compiler required for end users; full source and recipes are included if you prefer to audit and build yourself):
 
-- **[`native/`](native/README.md)**: C++20/AVX2 in-memory engine optimizer (`v3opt_proto.dll`) + memory-guarded launcher (`v3_mem_launcher.exe`) + offline self-test suite (`v3opt_selftest.exe`) and standalone CUDA/AVX2 Roofline benchmarks. Builds cleanly with MSVC 2022 + CMake (`/W4 /WX`, zero binaries committed).
-- **[`scripts_recipe/`](scripts_recipe/README.md)**: zero-dependency Python 3 recipe (`rebuild.py`, `changes.json`, `progress.json`) that reconstructs and SHA-256-verifies the exact 13-file `d84` two-mod script pair (`v3_support_order` + `v3_progress_index`) locally from your own 1.15.3 install without redistributing game files.
+- **[`native/`](native/README.md)**: C++20/AVX2 in-memory engine optimizer (`v3opt_proto.dll`) + launcher (`v3_mem_launcher.exe`, `--play-mode`) + offline self-test suite (`v3opt_selftest.exe`) and standalone CUDA/AVX2 Roofline benchmarks. Prebuilt SHA-256-verified binaries are hosted on [Release `v2.0-native`](https://github.com/YJLi-new/Victoria-3-Ultimate-Optimization/releases/tag/v2.0-native) (zero binaries committed to Git); if you compile `native/` locally, `install.bat` automatically uses your local `native/build/Release/` build.
+- **[`scripts_recipe/`](scripts_recipe/README.md)**: SHA-256-verified recipe (`progress.json`, `changes.json`, `rebuild.py`) that reconstructs the exact 13-file `d84` two-mod script pair (`v3_support_order` + `v3_progress_index`) locally from your own 1.15.3 install without redistributing Paradox game files. `install.bat` runs this reconstruction natively in PowerShell 5.1.
 
 In paired 12-month observer tests (1836-04-03 to 1837-04-03, 1,460 intervals, 720p DX11, normal audio, 12 monthly saves, **0 UI frames skipped**), verified mask `4779519` (`60 ms` main-lock pacing + lossless DEFLATE level 1) + the 13-file `d84` recipe achieved:
 
@@ -61,7 +66,8 @@ Full breakdown and raw data: [`docs/v18a1_annual_report.md`](docs/v18a1_annual_r
 
 - **Start a new campaign.** Adding these mods to an existing save is expected to disable achievements in that save.
 - **With other mods:** if you use mods that change game rules, the shortcut keeps them on and leaves Script Performance off, because it was only checked against the plain game.
-- **After a game update:** the shortcut leaves Script Performance off on any version other than 1.15.3, and both mods off outside 1.15.
+- **After a game update:** the shortcut automatically disables the 1.15.3 script pack and native engine optimizer on any version other than 1.15.3 (and `v3opt_proto.dll` independently verifies the 1.15.3 PE timestamp), and disables all optimizations outside 1.15.
+- **Antivirus / Windows Defender:** because `v3_mem_launcher.exe` loads `v3opt_proto.dll` into `victoria3.exe` purely in memory (zero disk patching), some antivirus tools may flag it heuristically. Every binary downloaded by `install.bat` is verified against pinned SHA-256 hashes, and you can inspect and compile [`native/`](native/README.md) from source yourself—`install.bat` automatically picks up local `native/build/Release/` builds.
 - **Ironman and multiplayer:** expect little gain. The game blocks the command that Tick Pacing uses there. We have not tested these modes.
 - **Prefer the Paradox launcher?** The mods do nothing there until you add both to your playset. The launcher does not make the checks above, so take Script Performance out yourself after a game update or when you use mods that change rules.
 - **Documents folder with non-English characters** (such as a Chinese user name): use the shortcut, not the launcher. The game cannot read mod files in such a folder, so the installer puts them into `Victoria 3 Faster Ticks` next to the game, or into `C:\ProgramData` if that is not possible. The very first upload did not do this and broke the game: **if the README in your ZIP does not have this paragraph, download it again and run `install.bat`.**
