@@ -1,0 +1,19 @@
+LIBRARY version
+EXPORTS
+    GetFileVersionInfoA             = V3Proxy_GetFileVersionInfoA             @1
+    GetFileVersionInfoByHandle      = V3Proxy_GetFileVersionInfoByHandle      @2
+    GetFileVersionInfoExA           = V3Proxy_GetFileVersionInfoExA           @3
+    GetFileVersionInfoExW           = V3Proxy_GetFileVersionInfoExW           @4
+    GetFileVersionInfoSizeA         = V3Proxy_GetFileVersionInfoSizeA         @5
+    GetFileVersionInfoSizeExA       = V3Proxy_GetFileVersionInfoSizeExA       @6
+    GetFileVersionInfoSizeExW       = V3Proxy_GetFileVersionInfoSizeExW       @7
+    GetFileVersionInfoSizeW         = V3Proxy_GetFileVersionInfoSizeW         @8
+    GetFileVersionInfoW             = V3Proxy_GetFileVersionInfoW             @9
+    VerFindFileA                    = V3Proxy_VerFindFileA                    @10
+    VerFindFileW                    = V3Proxy_VerFindFileW                    @11
+    VerInstallFileA                 = V3Proxy_VerInstallFileA                 @12
+    VerInstallFileW                 = V3Proxy_VerInstallFileW                 @13
+    VerLanguageNameA                = V3Proxy_VerLanguageNameA                @14
+    VerLanguageNameW                = V3Proxy_VerLanguageNameW                @15
+    VerQueryValueA                  = V3Proxy_VerQueryValueA                  @16
+    VerQueryValueW                  = V3Proxy_VerQueryValueW                  @17

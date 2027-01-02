@@ -1,2 +1,11 @@
 __pycache__/
 *.pyc
+native/build/
+scripts_recipe/built/
+*.dll
+*.exe
+*.lib
+*.exp
+*.obj
+*.pdb
+*.ilk

@@ -4,8 +4,8 @@
 
 # Victoria 3 Ultimate Optimization
 
-**A one-click mod pack that made Victoria 3 simulate about 1.6 times as fast in our tests.**<br>
-No new content, no changed rules. For version 1.15.3 on Windows with Steam.
+**Performance optimizations for Victoria 3 (1.15.3) with zero new content and zero rule changes.**<br>
+Includes a **one-click mod pack (~1.6×)** and a **source-built native C++20/AVX2 engine optimizer + verified 13-file script recipe (1.89×–2.03× verified annual speedup, 0 UI skip, 100% 12-month save parity)**. For Windows with Steam.
 
 ![Game version](https://img.shields.io/badge/Victoria%203-1.15.3-7a1f2b)
 
@@ -40,6 +40,22 @@ That is all. The shortcut starts the game directly with the mods on, so there is
 | **Script Performance** | 21 of the game's script files, rewritten to reach the same results with less work. It also draws less detail on the map. | No bloom, shadows or city smoke. Ships, armies and buildings disappear sooner as you zoom out. Map markers, flags and alerts refresh less often |
 
 Most of the speed-up comes from Tick Pacing. In one-month runs, Script Performance alone saved about 2 to 4%.
+
+## Native Engine Optimizer + Verified 13-File Script Recipe (1.89×–2.03×, build from source)
+
+For developers and advanced users who want deeper speedups **without skipping UI frames**, this repository now also includes the source code for our zero-disk-patch native optimizer and a SHA-256-verified script patch recipe:
+
+- **[`native/`](native/README.md)**: C++20/AVX2 in-memory engine optimizer (`v3opt_proto.dll`) + memory-guarded launcher (`v3_mem_launcher.exe`) + offline self-test suite (`v3opt_selftest.exe`) and standalone CUDA/AVX2 Roofline benchmarks. Builds cleanly with MSVC 2022 + CMake (`/W4 /WX`, zero binaries committed).
+- **[`scripts_recipe/`](scripts_recipe/README.md)**: zero-dependency Python 3 recipe (`rebuild.py`, `changes.json`, `progress.json`) that reconstructs and SHA-256-verifies the exact 13-file `d84` two-mod script pair (`v3_support_order` + `v3_progress_index`) locally from your own 1.15.3 install without redistributing game files.
+
+In paired 12-month observer tests (1836-04-03 to 1837-04-03, 1,460 intervals, 720p DX11, normal audio, 12 monthly saves, **0 UI frames skipped**), verified mask `4779519` (`60 ms` main-lock pacing + lossless DEFLATE level 1) + the 13-file `d84` recipe achieved:
+
+| Benchmark Group | Runs | Vanilla (s) | Optimized (s) | Speedup | Midnight Speedup | Save Parity |
+|---|---|---:|---:|---:|---:|---|
+| 4-pair pooled ([`v18a1_four`](docs/v18a1_annual_report.md)) | 4 pairs | 95.878 | 50.727 | **1.8901×** | 1.8445× | 12/12 monthly saves byte-exact (`974,352,397 B`) |
+| Same-session repeat (`d316–321`) | 2 pairs | 119.759 | 59.077 | **2.0272×** | 1.9810× | 12/12 monthly saves byte-exact vs vanilla `d300` |
+
+Full breakdown and raw data: [`docs/v18a1_annual_report.md`](docs/v18a1_annual_report.md) · [`data/benchmarks_v18a1.csv`](data/benchmarks_v18a1.csv).
 
 ## Before you play
 
@@ -109,7 +125,7 @@ python tools/tick_time.py "<user folder>/logs"                                  
 
 </details>
 
-**Next:** a timed year with 7.1.1, a late campaign, and Script Performance 8.0, which is written but has not passed its same-seed test yet.
+**Next:** pushing past 2× toward higher annual speedups via engine-level task parallelism, main-thread lock handover optimization, save serialization analysis, and late-game verification.
 
 ## Credits and licence
 
